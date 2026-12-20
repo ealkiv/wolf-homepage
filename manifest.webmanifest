@@ -1,0 +1,29 @@
+{
+ "name": "1563 wOLf Player Portal",
+ "short_name": "wOLf homepage",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#141413",
+ "theme_color": "#f6f4f0",
+ "description": "Player stats for 1563 wOLf: THP, VS weeks and alliance events.",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
