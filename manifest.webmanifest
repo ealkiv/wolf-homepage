@@ -6,7 +6,7 @@
  "scope": "./",
  "display": "standalone",
  "background_color": "#141413",
- "theme_color": "#f6f4f0",
+ "theme_color": "#24122f",
  "description": "Player stats for 1563 wOLf: THP, VS weeks and alliance events.",
  "icons": [
   {
