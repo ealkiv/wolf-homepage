@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-28 14:33 UTC, v 9567a15b9b -->
+<!-- built 2026-12-28 15:01 UTC, v 284fcf7add -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf Player Portal</title>
@@ -74,8 +74,8 @@ svg{width:100%;height:auto;margin-top:4px}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(assets/barlow-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(assets/barlow-600-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02BA}
 [hidden]{display:none!important}body{overflow-x:clip;--dsp:"Barlow Condensed",system-ui,sans-serif;--sh:0 1px 2px rgba(40,20,40,.06),0 6px 18px rgba(40,20,40,.07);--c1:#3a2149;--c2:#24122f}
-body[data-c=players]{--c1:#14807c;--c2:#0a4d52;--ac:#0f6b6b;--acb:#d8eeec}body[data-c=transfer]{--c1:#d65a28;--c2:#93301a;--ac:#b8431a;--acb:#fce3d8}body[data-c=trains]{--c1:#b9791a;--c2:#754208;--ac:#8a5a00;--acb:#fbecc8}
-@media (prefers-color-scheme:dark){body{--sh:none}body[data-c=players]{--ac:#6fd0c8;--acb:#123534}body[data-c=transfer]{--ac:#ff9d74;--acb:#43200f}body[data-c=trains]{--ac:#f3c566;--acb:#3b2c0c}}
+body[data-c=players]{--c1:#14807c;--c2:#0a4d52;--ac:#0f6b6b;--acb:#d8eeec}body[data-c=transfer]{--c1:#d65a28;--c2:#93301a;--ac:#b8431a;--acb:#fce3d8}body[data-c=trains]{--c1:#b9791a;--c2:#754208;--ac:#8a5a00;--acb:#fbecc8}body[data-c=naughty]{--c1:#c23a72;--c2:#6d1746;--ac:#a82860;--acb:#fbdfea}
+@media (prefers-color-scheme:dark){body{--sh:none}body[data-c=players]{--ac:#6fd0c8;--acb:#123534}body[data-c=transfer]{--ac:#ff9d74;--acb:#43200f}body[data-c=trains]{--ac:#f3c566;--acb:#3b2c0c}body[data-c=naughty]{--ac:#ff94bd;--acb:#43152c}}
 /* header: scene on the home screen, a slim band in the category colour elsewhere */
 .top{position:relative;overflow:hidden;margin:-14px calc(50% - 50vw) 14px;padding:12px max(14px,calc(50vw - 436px));min-height:64px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff6ea;align-items:center}
 .top>*{position:relative;z-index:1}.top h1{font:600 46px/.95 var(--dsp);letter-spacing:.01em}.top .sub{color:inherit;opacity:.85;font-size:12.5px}
@@ -98,6 +98,7 @@ body:not([data-c]) .top .sky{display:block;position:absolute;inset:0;width:100%;
 .pos{display:block;width:100%;padding-top:22px;position:relative}.pos .br{display:flex;gap:3px;height:12px}.pos .br i{border-radius:3px}.pos .br i:nth-child(1){flex:32;background:#8b8478}.pos .br i:nth-child(2){flex:64;background:#d65a28}.pos .br i:nth-child(3){flex:32;background:#efb23a}
 .pos .lg{display:flex;gap:3px;font-size:11.5px;line-height:1.25;color:var(--mu);margin-top:5px}.pos .lg span:nth-child(1),.pos .lg span:nth-child(3){flex:32 0 0;min-width:0}.pos .lg span:nth-child(2){flex:64 0 0;min-width:0}
 .pin{position:absolute;top:0;height:36px;width:0;border-inline-start:2px solid var(--tx)}.pin bdi{position:absolute;inset-inline-start:5px;top:-1px;font:600 15px/1 var(--dsp);white-space:nowrap}
+.ic.sj{overflow:hidden;align-items:end}.ic.sj img{display:block;width:54px;height:54px}.nin{display:flex;align-items:center;gap:12px;margin-bottom:12px}.nin img{width:84px;height:84px;flex:none;border-radius:20px;background:linear-gradient(145deg,#e0568f,#8c1f55)}.nin div{margin:0!important;font-size:14px}
 .soon{cursor:default;background:none;border-style:dashed;box-shadow:none}.soon:active{transform:none}
 @media (min-width:700px){.home{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.wide{grid-column:span 2}}
 .card,.st div,.tb{box-shadow:var(--sh)}.card h3{font-size:15px}.st b{font:600 26px/1.1 var(--dsp)}.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
@@ -114,10 +115,11 @@ body:not([data-c]) .top .sky{display:block;position:absolute;inset:0;width:100%;
 <button class="tile wide" data-c="players"><span class="hd"><span class="ic" style="--a:#1a938c;--b:#0a4d52"><i></i></span><span><b data-i="hPlayers">wOLf players</b><small id="hs-players"></small></span><svg class="go" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></span><span class="t3" id="hs-top"></span></button>
 <button class="tile wide" data-c="transfer"><span class="hd"><span class="ic" style="--a:#ea6f36;--b:#93301a"><svg viewBox="0 0 48 48"><path d="M5 43V29h12v14M17 43V19h14v24M31 43V33h12v10M3 43h42"/><path d="M24 4l2 4.200 4.600.6-3.400 3.100.9 4.600-4.100-2.300-4.100 2.300.9-4.600-3.400-3.100 4.600-.6z"/></svg></span><span><b data-i="tTransfer">Transfer ranking</b><small id="hs-transfer"></small></span><svg class="go" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></span><span class="pos" id="hs-pos"></span></button>
 <button class="tile" data-c="trains"><span class="hd"><span class="ic" style="--a:#dc9a2c;--b:#7d480a"><svg viewBox="0 0 48 48"><path d="M26 32V9h16v23M23 9h22M31 15h6v7h-6zM26 17H8v15h36M12 17V8M8.500 8h7M19 17v-4h4v4"/><circle cx="15" cy="37" r="4.500"/><circle cx="26" cy="37" r="4.500"/><circle cx="38" cy="36" r="5.500"/><path d="M3 44h42"/></svg></span><span><b data-i="tTrains">Trains</b><small id="hs-trains"></small></span></span></button>
-<div class="tile soon"><span class="hd"><span class="ic" style="--a:#80507c;--b:#432344"><svg viewBox="0 0 48 48"><path d="M20 8l3.500 10.500L34 22l-10.500 3.500L20 36l-3.500-10.500L6 22l10.500-3.500zM37 6v8M33 10h8M37 32v10M32 37h10"/></svg></span><span><b data-i="hSoon">Coming soon</b><small data-i="hSoonSub">More is on the way</small></span></span></div>
+<button class="tile" data-c="naughty"><span class="hd"><span class="ic sj" style="--a:#e0568f;--b:#8c1f55"><img src="assets/sanji-mini.png" alt=""></span><span><b data-i="tNaughty">Lady Sanji's naughty list</b><small id="hs-naughty"></small></span></span></button>
+<div class="tile wide soon"><span class="hd"><span class="ic" style="--a:#80507c;--b:#432344"><svg viewBox="0 0 48 48"><path d="M20 8l3.500 10.500L34 22l-10.500 3.500L20 36l-3.500-10.500L6 22l10.500-3.500zM37 6v8M33 10h8M37 32v10M32 37h10"/></svg></span><span><b data-i="hSoon">Coming soon</b><small data-i="hSoonSub">More is on the way</small></span></span></div>
 </div>
 <div class="st" id="st"></div>
-<div class="tabs" id="tabs"><button data-t="players" class="on" data-i="tPlayers">Players</button><button data-t="vs" data-i="tVs">VS weeks</button><button data-t="events" data-i="tEvents">Events</button><button data-t="naughty" data-i="tNaughty">Lady Sanji's naughty list</button></div>
+<div class="tabs" id="tabs"><button data-t="players" class="on" data-i="tPlayers">Players</button><button data-t="vs" data-i="tVs">VS weeks</button><button data-t="events" data-i="tEvents">Events</button></div>
 <section id="v-players">
 <input id="q" placeholder="Search your name…">
 <div class="row" id="sorts"></div>
@@ -141,7 +143,7 @@ body:not([data-c]) .top .sky{display:block;position:absolute;inset:0;width:100%;
 <div class="card"><div class="chips" id="hof"></div></div>
 <div class="m" data-i="attNote">Attendance counts players who were online for the event. Questions about your own record? Ask an R4.</div>
 </section>
-<section id="v-naughty" hidden><div class="m" id="nintro" style="margin:0 0 8px"></div><div id="nl"></div></section>
+<section id="v-naughty" hidden><div class="nin"><img src="assets/sanji-mini.png" alt="Lady Sanji"><div class="m" id="nintro"></div></div><div id="nl"></div></section>
 <details class="m" id="abt"><summary style="cursor:pointer" data-i="about">About this page</summary><div id="about"></div></details>
 </div>
 <div id="p"><div id="pc"></div></div>
@@ -240,14 +242,15 @@ function renderTf(){const n=TFR.length,me=TFR.find(r=>r.w==TF.home),C=["#9a958a"
  $("tfh").innerHTML=["tfRank","tfWz","tfPts","tfStatus"].map(k=>`<th style="cursor:default">${t(k)}</th>`).join("");drawTf()}
 $("tfq").oninput=drawTf;$("tff").onclick=e=>{const b=e.target.closest("[data-f]");if(b){tfF=b.dataset.f;drawTf()}};
 
-/* home screen: big category buttons, one category open at a time; the address hash (#players, #transfer, #trains) makes the phone's back button work */
-const CATS={players:"hPlayers",transfer:"tTransfer",trains:"tTrains"};let sub="players";
+/* home screen: big category buttons, one category open at a time; the address hash (#players, #transfer, #trains, #naughty) makes the phone's back button work */
+const CATS={players:"hPlayers",transfer:"tTransfer",trains:"tTrains",naughty:"tNaughty"};let sub="players";
 const curCat=()=>{const h=location.hash.slice(1);return CATS[h]&&(h!="trains"||TR)?h:""};
 function route(){const c=curCat(),pl=c=="players";if(c)document.body.dataset.c=c;else delete document.body.dataset.c;$("home").hidden=!!c;$("ttl").hidden=!!c;$("cat").hidden=!c;$("catn").textContent=c?t(CATS[c]):"";
- ["sub","st","tabs","abt"].forEach(k=>$(k).hidden=!pl);$("v-transfer").hidden=c!="transfer";$("v-trains").hidden=c!="trains";
- ["players","vs","events","naughty"].forEach(k=>$("v-"+k).hidden=!pl||k!=sub)}
+ ["sub","st","tabs","abt"].forEach(k=>$(k).hidden=!pl);$("v-transfer").hidden=c!="transfer";$("v-trains").hidden=c!="trains";$("v-naughty").hidden=c!="naughty";
+ ["players","vs","events"].forEach(k=>$("v-"+k).hidden=!pl||k!=sub)}
 function renderHome(){const me=TFR.find(r=>r.w==TF.home),td=TR&&TR.days.find(d=>d.date==srvDay()&&d.trains.length);
  $("hs-players").textContent=t("members")+": "+P.length+" · "+t("highestThp");
+ $("hs-naughty").textContent=t("tPlayers")+": "+(D.naughty||[]).length;
  $("back").setAttribute("aria-label",t("hBack"));
  $("hs-top").innerHTML=P.filter(p=>p.thpv!=null).sort((a,b)=>b.thpv-a.thpv).slice(0,3).map((p,i)=>`<span><em>${i+1}</em><bdi>${esc(p.name)}</bdi><strong>${sh(p.thpv)}</strong></span>`).join("");
  $("hs-transfer").innerHTML=`${t("tf"+me.s)} · ${t("tfRank")} ${N(me.rk)} ${t("tfOf",{n:TFR.length})}`;
