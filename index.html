@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-29 18:05 UTC, v da58198117 -->
+<!-- built 2026-12-29 20:01 UTC, v 0be2dc8b26 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -187,6 +187,9 @@ for(const l in HOT)Object.assign(I18N[l],HOT[l]);
 const LWT={en:"View on LastWarRank",de:"Auf LastWarRank ansehen",ko:"LastWarRank에서 보기",tr:"LastWarRank'te gör",ar:"عرض على LastWarRank",id:"Lihat di LastWarRank",pt:"Ver no LastWarRank",fr:"Voir sur LastWarRank"};for(const l in LWT)I18N[l].lwr=LWT[l];
 const LWP={thegeneralishere:"CV5T1CVCBV",kingrayan:"25JE4JC5SZ",fire:"EG8CA23ZGM",bin86:"GDY4J09ZPF","511":"RV62XC4X0S",alisquare:"F1BMXXDAPG",massidntbeshy:"4744Y9WPJ3","aj-biker":"R79F7BPDDS",abdullah:"J3M0GQ47BT",mutlu76:"E79T0BG0M6",dralien:"2313KDQ9KG",chum:"Q45NN63TWF",chiep:"B1Y875D6E1",blackbean:"SS2PVBGEDH","k-a-i-s-e-r":"Y3D61P9QMD"};
 const lwu=p=>"https://lastwarrank.com/"+(LWP[p.id]?"player/"+LWP[p.id]:"search?q="+encodeURIComponent(p.name));
+/* total power and kills (29 Dec 2026, from portal-rank.json via build.py; hidden while there is no data). Not native-checked. */
+const RKT={en:["Total power","Kills"],de:["Gesamt-Power","Kills"],ko:["총 전투력","처치 수"],tr:["Toplam güç","Öldürme"],ar:["القوة الإجمالية","عدد القتلى"],id:["Total kekuatan","Kill"],pt:["Poder total","Abates"],fr:["Puis­sance totale","Kills"]};for(const l in RKT)[I18N[l].rkpower,I18N[l].rkkills]=RKT[l];
+const RKS=["power","kills"].filter(k=>D.rank&&D.rank[k]&&Object.keys(D.rank[k].v).length),rkv=(k,p)=>D.rank[k].v[p.id]||null;
 /* French puts a space before ? ! : ; and inside « »: keep them on the same line */
 for(const k in I18N.fr)I18N.fr[k]=I18N.fr[k].replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 let L="en";
@@ -227,18 +230,20 @@ const COLS=[
  {k:"thp",l:()=>"THP",v:p=>p.thpv,r:p=>p.thpv!=null?sh(p.thpv)+(p.thpr!=null?`<span class="tg u">${rk(p.thpr)}</span>`:""):`<span class="tg">${t("notTop200")}</span>`},
  {k:"d0",l:()=>t("sinceFreeze"),v:p=>p.d0,r:p=>p.d0!=null?`<span class="${p.up?"upx":""}">${dsh(p.d0)}</span>`:DASH},
  {k:"vs",l:()=>t("vsLastWeek"),v:p=>p.vsl?p.vsl.t:null,r:p=>p.vsl?sh(p.vsl.t)+`<span class="tg u">${rk(p.vsl.r)}</span>`:DASH}];
-const CI=Object.fromEntries(COLS.map(c=>[c.k,c]));
-const SORTS=[["thp","highestThp"],["vs","topVs"],["d0","freezeChange"],["name",null]];
+/* sorting by total power or kills shows that column in place of the freeze change, so the table stays 4 columns wide */
+const RC=RKS.map(k=>({k,l:()=>t("rk"+k),v:p=>(rkv(k,p)||[null])[0],r:p=>{const x=rkv(k,p);return x?sh(x[0])+`<span class="tg u">${rk(x[1])}</span>`:DASH}}));
+const CI=Object.fromEntries([...COLS,...RC].map(c=>[c.k,c]));
+const SORTS=[["thp","highestThp"],["vs","topVs"],...RKS.map(k=>[k,"rk"+k]),["d0","freezeChange"],["name",null]];
 let S={s:"thp",d:1};
-function draw(){const q=nz($("q").value);
+function draw(){const q=nz($("q").value),CO=COLS.map(c=>c.k=="d0"&&RKS.includes(S.s)?CI[S.s]:c);
  const rs=P.filter(p=>!q||[p.name,...p.aliases,...(p.nick?[p.nick]:[])].some(n=>nz(n).includes(q)));
  const val=S.s=="name"?p=>p.name.toLowerCase():CI[S.s].v;
  rs.sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
   const c=S.s=="name"?(x<y?-1:x>y?1:0):(x<y?1:x>y?-1:0);return c*S.d||a.name.localeCompare(b.name)});
  const asc=k=>k=="name"?S.d==1:S.d==-1;
  $("sorts").innerHTML=`<span class="tg" style="align-self:center;white-space:nowrap">${t("sort")}</span>`+SORTS.map(([k,l])=>`<button class="chip${S.s==k?" on":""}" data-s="${k}">${l?t(l):"A–Z"}</button>`).join("");
- $("hd").innerHTML=`<th data-s="name" class="${S.s=="name"?"so"+(asc("name")?" asc":""):""}">${t("player")}</th>`+COLS.map(c=>`<th data-s="${c.k}" class="${S.s==c.k?"so"+(asc(c.k)?" asc":""):""}">${c.l()}</th>`).join("");
- $("tb").innerHTML=rs.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><bdi>${esc(p.name)}</bdi>${p.nick?`<span class="al"><bdi>${esc(p.nick)}</bdi></span>`:""}</td>${COLS.map(c=>`<td>${c.r(p)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="4" style="white-space:normal;max-width:none">${t("noPlayer")}</td></tr>`;
+ $("hd").innerHTML=`<th data-s="name" class="${S.s=="name"?"so"+(asc("name")?" asc":""):""}">${t("player")}</th>`+CO.map(c=>`<th data-s="${c.k}" class="${S.s==c.k?"so"+(asc(c.k)?" asc":""):""}">${c.l()}</th>`).join("");
+ $("tb").innerHTML=rs.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><bdi>${esc(p.name)}</bdi>${p.nick?`<span class="al"><bdi>${esc(p.nick)}</bdi></span>`:""}</td>${CO.map(c=>`<td>${c.r(p)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="4" style="white-space:normal;max-width:none">${t("noPlayer")}</td></tr>`;
  $("cnt").textContent=!rs.length?"":rs.length==1?t("count1"):t("count",{n:rs.length})}
 const sortBy=k=>{S.d=S.s==k?-S.d:1;S.s=k;draw()};
 $("hd").onclick=e=>{const th=e.target.closest("th[data-s]");if(th)sortBy(th.dataset.s)};
@@ -317,7 +322,7 @@ PO.onclick=e=>{if(e.target===PO||e.target.classList.contains("x")){PO.classList.
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){PO.classList.remove("o");cur=null}});
 function show(id){const p=PI[id];if(!p)return;cur=id;
  let h=`<button class="x" aria-label="${t("close")}">×</button><h2><bdi>${esc(p.name)}</bdi></h2><div class="sub">[wOLf]${p.nick?` · <bdi>${esc(p.nick)}</bdi>`:""}</div><a class="chip" style="display:inline-block;margin-top:8px;padding:10px 14px;text-decoration:none" href="${esc(lwu(p))}" target="_blank" rel="noopener">${t("lwr")} ↗</a>`;
- h+=`<div class="st"><div><b>${p.thpv!=null?sh(p.thpv):"–"}</b><span>THP${p.thpr?" · "+t("serverNo",{r:rk(p.thpr)}):""}</span></div><div><b>${p.pk!=null?sh(p.pk):"–"}</b><span>${t("peakPower")}${p.pk!=null?" · "+(p.pd<0?t("beforeFreeze"):esc(fdl(TD[p.pd].date))):""}</span></div><div><b class="${p.up?"upx":""}">${p.d0!=null?ds(p.d0):"–"}</b><span>${t("sinceFreeze")}</span></div><div><b>${p.vsl?sh(p.vsl.t):"–"}</b><span>${t("vsLastWeek")}${p.vsl?" · "+rk(p.vsl.r):""}</span></div></div>`;
+ h+=`<div class="st"><div><b>${p.thpv!=null?sh(p.thpv):"–"}</b><span>THP${p.thpr?" · "+t("serverNo",{r:rk(p.thpr)}):""}</span></div><div><b>${p.pk!=null?sh(p.pk):"–"}</b><span>${t("peakPower")}${p.pk!=null?" · "+(p.pd<0?t("beforeFreeze"):esc(fdl(TD[p.pd].date))):""}</span></div><div><b class="${p.up?"upx":""}">${p.d0!=null?ds(p.d0):"–"}</b><span>${t("sinceFreeze")}</span></div><div><b>${p.vsl?sh(p.vsl.t):"–"}</b><span>${t("vsLastWeek")}${p.vsl?" · "+rk(p.vsl.r):""}</span></div>${RKS.map(k=>{const x=rkv(k,p);return`<div><b>${x?sh(x[0]):"–"}</b><span>${t("rk"+k)}${x?" · "+t("serverNo",{r:rk(x[1])}):""} · ${fd(D.rank[k].date)}</span></div>`}).join("")}</div>`;
  if(p.thp){const s=p.thp,v=s.filter(Boolean).map(x=>x[0]),mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1,W=320,H=100,px=i=>TD.length>1?20+i*(W-40)/(TD.length-1):W/2,py=x=>H-18-(x-mn)/rg*(H-36);
   const pts=s.map((o,i)=>o?[px(i),py(o[0])]:null).filter(Boolean);
   h+=`<h4>${t("thpFull")} (THP)</h4><svg viewBox="0 0 ${W} ${H}" dir="ltr"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${pts.map(q=>q.join(",")).join(" ")}"/>${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--ac)"/>`).join("")}</svg><table class="dl">${TD.map((d,i)=>{const o=s[i];return`<tr><td>${esc(dlab(d.label))} <span class="tg">${esc(fdl(d.date))}</span></td><td style="text-align:end">${o?rk(o[1]):t("notTop200")}</td><td style="text-align:end">${o?N(f(o[0])):"–"}</td></tr>`}).reverse().join("")}</table>`}
