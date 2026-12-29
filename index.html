@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-29 17:51 UTC, v e9eb4c1170 -->
+<!-- built 2026-12-29 18:05 UTC, v da58198117 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -183,6 +183,10 @@ const TFT={"en": {"tTransfer": "Transfer ranking", "tfIntro": "All {n} warzones 
 for(const l in TFT)Object.assign(I18N[l],TFT[l]);
 const HOT={"en": {"hPlayers": "wOLf players", "hSoon": "Coming soon", "hSoonSub": "More is on the way", "hBack": "Home"}, "de": {"hPlayers": "wOLf Spieler", "hSoon": "Demnächst", "hSoonSub": "Weitere Bereiche folgen", "hBack": "Start"}, "ko": {"hPlayers": "wOLf 플레이어", "hSoon": "곧 공개", "hSoonSub": "더 많은 기능을 준비 중이에요", "hBack": "홈"}, "tr": {"hPlayers": "wOLf oyuncuları", "hSoon": "Yakında", "hSoonSub": "Daha fazlası yolda", "hBack": "Ana sayfa"}, "ar": {"hPlayers": "لاعبو wOLf", "hSoon": "قريبًا", "hSoonSub": "المزيد في الطريق", "hBack": "الرئيسية"}, "id": {"hPlayers": "Pemain wOLf", "hSoon": "Segera hadir", "hSoonSub": "Masih ada lagi yang akan datang", "hBack": "Beranda"}, "pt": {"hPlayers": "Jogadores wOLf", "hSoon": "Em breve", "hSoonSub": "Vem mais por aí", "hBack": "Início"}, "fr": {"hPlayers": "Joueurs wOLf", "hSoon": "Bientôt disponible", "hSoonSub": "D'autres nouveautés arrivent", "hBack": "Accueil"}};
 for(const l in HOT)Object.assign(I18N[l],HOT[l]);
+/* link from the player card to LastWarRank (29 Dec 2026): direct profile where the id is known, otherwise the site's name search */
+const LWT={en:"View on LastWarRank",de:"Auf LastWarRank ansehen",ko:"LastWarRank에서 보기",tr:"LastWarRank'te gör",ar:"عرض على LastWarRank",id:"Lihat di LastWarRank",pt:"Ver no LastWarRank",fr:"Voir sur LastWarRank"};for(const l in LWT)I18N[l].lwr=LWT[l];
+const LWP={thegeneralishere:"CV5T1CVCBV",kingrayan:"25JE4JC5SZ",fire:"EG8CA23ZGM",bin86:"GDY4J09ZPF","511":"RV62XC4X0S",alisquare:"F1BMXXDAPG",massidntbeshy:"4744Y9WPJ3","aj-biker":"R79F7BPDDS",abdullah:"J3M0GQ47BT",mutlu76:"E79T0BG0M6",dralien:"2313KDQ9KG",chum:"Q45NN63TWF",chiep:"B1Y875D6E1",blackbean:"SS2PVBGEDH","k-a-i-s-e-r":"Y3D61P9QMD"};
+const lwu=p=>"https://lastwarrank.com/"+(LWP[p.id]?"player/"+LWP[p.id]:"search?q="+encodeURIComponent(p.name));
 /* French puts a space before ? ! : ; and inside « »: keep them on the same line */
 for(const k in I18N.fr)I18N.fr[k]=I18N.fr[k].replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
 let L="en";
@@ -312,7 +316,7 @@ PC.addEventListener("click",e=>{const a=e.target.closest("a[data-id]");if(a){e.p
 PO.onclick=e=>{if(e.target===PO||e.target.classList.contains("x")){PO.classList.remove("o");cur=null}};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){PO.classList.remove("o");cur=null}});
 function show(id){const p=PI[id];if(!p)return;cur=id;
- let h=`<button class="x" aria-label="${t("close")}">×</button><h2><bdi>${esc(p.name)}</bdi></h2><div class="sub">[wOLf]${p.nick?` · <bdi>${esc(p.nick)}</bdi>`:""}</div>`;
+ let h=`<button class="x" aria-label="${t("close")}">×</button><h2><bdi>${esc(p.name)}</bdi></h2><div class="sub">[wOLf]${p.nick?` · <bdi>${esc(p.nick)}</bdi>`:""}</div><a class="chip" style="display:inline-block;margin-top:8px;padding:10px 14px;text-decoration:none" href="${esc(lwu(p))}" target="_blank" rel="noopener">${t("lwr")} ↗</a>`;
  h+=`<div class="st"><div><b>${p.thpv!=null?sh(p.thpv):"–"}</b><span>THP${p.thpr?" · "+t("serverNo",{r:rk(p.thpr)}):""}</span></div><div><b>${p.pk!=null?sh(p.pk):"–"}</b><span>${t("peakPower")}${p.pk!=null?" · "+(p.pd<0?t("beforeFreeze"):esc(fdl(TD[p.pd].date))):""}</span></div><div><b class="${p.up?"upx":""}">${p.d0!=null?ds(p.d0):"–"}</b><span>${t("sinceFreeze")}</span></div><div><b>${p.vsl?sh(p.vsl.t):"–"}</b><span>${t("vsLastWeek")}${p.vsl?" · "+rk(p.vsl.r):""}</span></div></div>`;
  if(p.thp){const s=p.thp,v=s.filter(Boolean).map(x=>x[0]),mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1,W=320,H=100,px=i=>TD.length>1?20+i*(W-40)/(TD.length-1):W/2,py=x=>H-18-(x-mn)/rg*(H-36);
   const pts=s.map((o,i)=>o?[px(i),py(o[0])]:null).filter(Boolean);
