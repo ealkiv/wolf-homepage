@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-31 10:50 UTC, v c528eca936 -->
+<!-- built 2026-12-31 10:54 UTC, v 8b8cb9963c -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -116,7 +116,7 @@ body:not([data-c]) .top .sky{display:block;position:absolute;inset:0;width:100%;
 .card,.st div,.tb{box-shadow:var(--sh)}.card h3{font-size:16px}.st b{font:600 28px/1.1 var(--dsp)}.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
 .sky svg{width:100%;height:100%;margin:0}.top .ridge{position:absolute;inset:auto 0 0;width:100%;height:60%;margin:0;z-index:0;fill:var(--c2)}body:not([data-c]) .ridge{display:none}
 .nm,.hb{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}.nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-th.so::after,th.so.asc::after{content:none}th.so .hb::after{content:" ↓"}th.so.asc .hb::after{content:" ↑"}
+th.so::after,th.so.asc::after{content:none}th.so .hb::after{content:"\a0↓"}th.so.asc .hb::after{content:"\a0↑"}
 :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--ac);outline-offset:2px}.top :is(button,select):focus-visible{outline-color:#fff6ea}.nm:focus-visible,.tabs button:focus-visible{outline-offset:-3px}#pc:focus{outline:none}
 @media (max-width:340px){#v-transfer .stt{white-space:normal;border-radius:10px;text-align:center}#v-transfer .tb th,#v-transfer .tb td,.seats td,.seats th{padding-inline:4px}}#cnt{white-space:pre-line}.t3>small{margin:0 0 4px}.tile small .stt{margin-inline-end:4px}
 .gl{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;margin:0;flex:none}.ih{display:flex;align-items:center;gap:8px}.ih .gl{color:var(--ac)}
@@ -140,8 +140,10 @@ body:not([data-c]) .top::after{content:"";position:absolute;z-index:0;inset:200p
 .ic{width:56px;height:56px;border-radius:16px}.ic.sj img{width:56px;height:56px}.card,.tb{border-radius:16px}.card{padding:16px;margin-bottom:16px}
 /* players: THP leads, the rest is quieter */
 #v-players td{color:var(--mu);font-size:16px;padding-block:8px}#v-players td:first-child{color:var(--tx);font-weight:600}
-#v-players td:not(:first-child):not(.thp){font:600 16px/1.3 var(--dsp)}#v-players td .tg{font-family:system-ui,sans-serif;font-weight:400}#v-transfer .tb th,#v-transfer .tb td{padding-inline:4px}
-#v-players td.thp{color:var(--tx);font:600 22px/1.15 var(--dsp)}#v-players td.thp .tg{font:400 13px/1.4 system-ui,sans-serif}
+#v-players td:not(:first-child):not(.on){font:600 16px/1.3 var(--dsp)}#v-players td .tg{font-family:system-ui,sans-serif;font-weight:400}#v-transfer .tb th,#v-transfer .tb td{padding-inline:4px}
+/* the column you sort by is the big one */
+#v-players td.on{color:var(--tx);font:600 22px/1.15 var(--dsp);background:var(--acb)}#v-players td.on .tg{font:400 13px/1.4 system-ui,sans-serif}#v-players th.on{background:var(--acb);color:var(--ac)}
+@media (prefers-reduced-motion:no-preference){#v-players .sw td.on>span{display:block;transform-origin:100% 50%;animation:mag .22s ease-out}[dir=rtl] #v-players .sw td.on>span{transform-origin:0 50%}@keyframes mag{from{transform:scale(.72);opacity:.5}}}
 @media (max-width:480px){#v-players th,#v-players td{padding-inline:4px}#v-players :is(th,td):first-child{padding-inline-start:8px}}
 .st{gap:8px;margin:0 0 16px}.st div{padding:16px 8px}
 /* player card */
@@ -291,13 +293,14 @@ const SORTS=[["thp","highestThp"],...RKC.map(k=>[k,"rk"+k]),["vs","topVs"],["d0"
 let S={s:"thp",d:1};
 function draw(){const q=nz($("q").value),CO=(()=>{let k=["thp",...RKC,"vs","d0"].slice(0,3);if(CI[S.s]&&!k.includes(S.s))k[2]=S.s;return k.map(x=>CI[x])})();
  const rs=P.filter(p=>!q||[p.name,...p.aliases,...(p.nick?[p.nick]:[])].some(n=>nz(n).includes(q)));
+ const lead=S.s=="name"?"thp":S.s;$("tb").classList.toggle("sw",lead!=draw.l&&!!draw.l);draw.l=lead;
  const val=S.s=="name"?p=>p.name.toLowerCase():CI[S.s].v;
  rs.sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
   const c=S.s=="name"?(x<y?-1:x>y?1:0):(x<y?1:x>y?-1:0);return c*S.d||a.name.localeCompare(b.name)});
  const asc=k=>k=="name"?S.d==1:S.d==-1,ars=k=>S.s==k?` aria-sort="${asc(k)?"ascending":"descending"}"`:"";
  $("sorts").innerHTML=`<span class="tg" style="align-self:center;white-space:nowrap">${t("sort")}</span>`+SORTS.map(([k,l])=>`<button class="chip${S.s==k?" on":""}" data-s="${k}">${l?t(l):"A–Z"}</button>`).join("");
- $("hd").innerHTML=`<th data-s="name" class="${S.s=="name"?"so"+(asc("name")?" asc":""):""}"${ars("name")}><button class="hb">${t("player")}</button></th>`+CO.map(c=>`<th data-s="${c.k}" class="${S.s==c.k?"so"+(asc(c.k)?" asc":""):""}"${ars(c.k)}><button class="hb">${c.l()}</button></th>`).join("");
- $("tb").innerHTML=rs.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><button class="nm" aria-haspopup="dialog"><bdi>${esc(p.name).replace(/([a-z])(?=[A-Z][a-z])/g,"$1<wbr>")}</bdi></button>${p.nick?`<span class="al"><bdi>${esc(p.nick)}</bdi></span>`:""}</td>${CO.map(c=>`<td class="${c.k}">${c.r(p)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="4" style="white-space:normal;max-width:none">${t("noPlayer")}</td></tr>`;
+ $("hd").innerHTML=`<th data-s="name" class="${S.s=="name"?"so"+(asc("name")?" asc":""):""}"${ars("name")}><button class="hb">${t("player")}</button></th>`+CO.map(c=>`<th data-s="${c.k}" class="${c.k==lead?"on ":""}${S.s==c.k?"so"+(asc(c.k)?" asc":""):""}"${ars(c.k)}><button class="hb">${c.l()}</button></th>`).join("");
+ $("tb").innerHTML=rs.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><button class="nm" aria-haspopup="dialog"><bdi>${esc(p.name).replace(/([a-z])(?=[A-Z][a-z])/g,"$1<wbr>")}</bdi></button>${p.nick?`<span class="al"><bdi>${esc(p.nick)}</bdi></span>`:""}</td>${CO.map(c=>`<td class="${c.k}${c.k==lead?" on":""}"><span>${c.r(p)}</span></td>`).join("")}</tr>`).join("")||`<tr><td colspan="4" style="white-space:normal;max-width:none">${t("noPlayer")}</td></tr>`;
  $("cnt").textContent=!rs.length?"":(rs.length==1?t("count1"):t("count",{n:rs.length})).replace(/ · (.)/,(m,c)=>"\n"+c.toLocaleUpperCase(LOC[L]))}
 const sortBy=k=>{S.d=S.s==k?-S.d:1;S.s=k;draw()};
 $("hd").onclick=e=>{const th=e.target.closest("th[data-s]");if(th){const k=th.dataset.s;sortBy(k);if(!e.detail)$("hd").querySelector(`[data-s="${k}"] .hb`).focus()}};
