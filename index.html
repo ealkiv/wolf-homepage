@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-31 11:22 UTC, v 243c739a36 -->
+<!-- built 2026-12-31 11:22 UTC, v 404f68a316 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -373,6 +373,17 @@ $("lang").onchange=e=>{L=e.target.value;try{localStorage.setItem("wolf-lang",L)}
 
 /* tabs */
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));sub=b.dataset.t;route()};
+
+/* swipe left/right = next/previous tab (31 Dec 2026). Not from the screen edge (phone's own back gesture), not on things that scroll sideways. */
+let sw0=null;
+addEventListener("touchstart",e=>{const c=e.touches[0],W=innerWidth;sw0=null;if(e.touches.length>1||PO.classList.contains("o")||c.clientX<24||c.clientX>W-24||e.target.closest("input,select"))return;
+ for(let n=e.target;n&&n!=document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
+ sw0=[c.clientX,c.clientY,Date.now()]},{passive:true});
+addEventListener("touchend",e=>{if(!sw0)return;const c=e.changedTouches[0],dx=c.clientX-sw0[0],dy=c.clientY-sw0[1],ok=Date.now()-sw0[2]<700&&Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy);sw0=null;if(!ok)return;
+ const bar=$({players:"tabs",naughty:"ntabs"}[curCat()]||"");if(!bar)return;const bs=[...bar.children],step=(dx<0?1:-1)*(document.documentElement.dir=="rtl"?-1:1),b=bs[bs.findIndex(x=>x.classList.contains("on"))+step];if(!b)return;
+ b.click();if(bar.getBoundingClientRect().top<0)bar.scrollIntoView();
+ const v=$(bar.id=="tabs"?"v-"+b.dataset.t:b.dataset.t);if(v.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)v.animate([{transform:`translateX(${dx<0?32:-32}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:180,easing:"ease-out"})},{passive:true});
+addEventListener("touchcancel",()=>{sw0=null},{passive:true});
 
 /* player card */
 const PO=$("p"),PC=$("pc"),BG=document.querySelector(".w");let cur=null,opener=null;
