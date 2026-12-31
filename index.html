@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-31 12:36 UTC, v 38ebe71067 -->
+<!-- built 2026-12-31 13:15 UTC, v 941c4c8a11 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -180,11 +180,14 @@ body[data-c] .top{position:sticky;top:0;z-index:5;margin-bottom:0;padding-block:
 .under .sub{color:inherit;opacity:.9;display:flex;flex-wrap:wrap;gap:0 16px}.tabs{scroll-margin-top:72px}
 /* one wolf in the corner (the open section); tap it and a list with all sections opens above it */
 .nav{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}.nav>*{pointer-events:auto}
-/* right or left hand: the wolf can be dragged to the other side */
-.nav[data-side=r]{right:max(16px,calc(50vw - 434px))}.nav[data-side=l]{left:max(16px,calc(50vw - 434px))}[dir=ltr] .nav[data-side=l],[dir=rtl] .nav[data-side=r]{align-items:flex-start}.nav[data-side=l] .mw{transform-origin:0 100%}
+/* the wolf can be dragged anywhere and settles in the nearest of the four corners */
+.nav[data-side=r]{right:max(16px,calc(50vw - 434px))}.nav[data-side=l]{left:max(16px,calc(50vw - 434px))}[dir=ltr] .nav[data-side=l],[dir=rtl] .nav[data-side=r]{align-items:flex-start}.nav{--ox:100%;--oy:100%}.nav[data-side=l]{--ox:0%}
+/* top corners: the wolf hangs under the title line, the list opens downwards, and the page starts a little lower so nothing sits behind the wolf */
+.nav[data-v=t]{bottom:auto;top:calc(var(--ht,60px) + 16px);flex-direction:column-reverse;--oy:0%}.nav[data-v=t] .mw:not(.open){transform:translateY(-16px) scale(.88)}
+body{overflow-anchor:none}body[data-c][data-v=t] .under{height:auto;min-height:96px}body[data-v=t][data-side=r] .under{padding-right:96px}body[data-v=t][data-side=l] .under{padding-left:96px}
 .fab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fab img{pointer-events:none}.fab.drag{cursor:grabbing;box-shadow:0 12px 32px rgba(20,8,28,.6)}
 .fab{width:64px;height:64px;padding:0;border:3px solid #24122f;outline:1px solid rgba(255,220,180,.4);border-radius:50%;background:var(--a);overflow:hidden;cursor:pointer;box-shadow:0 8px 24px rgba(20,8,28,.45)}.fab img{display:block;width:58px;height:58px}
-.menu{width:max-content;max-width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 176px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:24px;border:1px solid var(--gb);}.nav[data-side=r] .mw{transform-origin:100% 100%}.mw{box-shadow:0 16px 40px rgba(20,8,28,.32)}
+.menu{width:max-content;max-width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 176px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:24px;border:1px solid var(--gb);}.mw{transform-origin:var(--ox) var(--oy);box-shadow:0 16px 40px rgba(20,8,28,.32)}
 .menu button{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:4px 16px 4px 8px;border:0;border-radius:16px;background:none;color:var(--gt);font:600 22px/1.1 var(--dsp);text-align:start;cursor:pointer}[dir=rtl] .menu button{padding:4px 8px 4px 16px}
 /* glass: dark over the dark page, light over the light page */
 .nav{--gg:rgba(255,248,253,.76);--gb:rgba(91,36,83,.22);--gt:#2b1433;--gc:#7a2560;--gh:rgba(122,37,96,.12)}@media (prefers-color-scheme:dark){.nav{--gg:rgba(44,20,54,.68);--gb:rgba(255,220,180,.3);--gt:#fff6ea;--gc:#ffd58c;--gh:rgba(255,213,140,.16)}}
@@ -362,21 +365,25 @@ function route(){const c=curCat(),pl=c=="players";if(c)document.body.dataset.c=c
  ["players","vs","events"].forEach(k=>$("v-"+k).hidden=!pl||k!=sub);drawNav()}
 /* corner menu: one line per section. New section (guides, season calendar…) = one more line here, plus CATS */
 const NAV=[["home","#5b2453","wolf-line.png"],["players","#1b8587","crew-players.svg"],["transfer","#d2602f","crew-transfer.svg"],["trains","#c98a22","crew-trains.svg"],["naughty","#c23a72","sanji-mini.png"]];
-/* side of the wolf: remembered on this device; until someone moves it, right (left in Arabic) */
-let side="";try{side=localStorage.getItem("wolf-side")||""}catch(e){}
+/* corner of the wolf: remembered on this device; until someone moves it, bottom right (bottom left in Arabic) */
+let side="",vert="b";try{side=localStorage.getItem("wolf-side")||"";if(localStorage.getItem("wolf-v")=="t")vert="t"}catch(e){}
 const navSide=()=>side=="l"||side=="r"?side:document.documentElement.dir=="rtl"?"l":"r";
+const placeNav=()=>{for(const x of[$("nav"),document.body]){x.dataset.side=navSide();x.dataset.v=vert}$("nav").style.setProperty("--ht",document.querySelector(".top").offsetHeight+"px")};
+addEventListener("resize",placeNav);if(document.fonts)document.fonts.ready.then(placeNav);
 const navOpen=()=>$("mw").classList.contains("open"),openNav=v=>{$("mw").classList.toggle("open",v);$("fab").setAttribute("aria-expanded",v)};
-function drawNav(){const c=curCat(),me=NAV.find(x=>x[0]==c),nm=k=>t(k=="home"?"hBack":CATS[k]);$("nav").dataset.side=navSide();openNav(false);if(!me)return;
+function drawNav(){const c=curCat(),me=NAV.find(x=>x[0]==c),nm=k=>t(k=="home"?"hBack":CATS[k]);placeNav();openNav(false);if(!me)return;
  $("fab").style.setProperty("--a",me[1]);$("fab").firstElementChild.src="assets/"+me[2];$("fab").setAttribute("aria-label",nm(c));
  $("menu").innerHTML=NAV.filter(x=>x[0]!="trains"||TR).map(([k,a,i])=>`<button data-c="${k}"${k==c?' aria-current="page"':""}><i class="${k=="home"?"h":""}" style="--a:${a}"><img src="assets/${i}" alt=""></i><span>${esc(nm(k))}</span></button>`).join("")}
 let dr=null,dragged=false;
 $("fab").onclick=()=>{if(dragged){dragged=false;return}openNav(!navOpen())};
-$("fab").onpointerdown=e=>{if(e.button)return;dragged=false;const r=$("fab").getBoundingClientRect();dr={x:e.clientX,l:r.left,w:r.width,on:false};try{$("fab").setPointerCapture(e.pointerId)}catch(x){}};
-$("fab").onpointermove=e=>{if(!dr)return;const d=e.clientX-dr.x;if(!dr.on){if(Math.abs(d)<10)return;dr.on=true;openNav(false);$("fab").classList.add("drag")}
- const W=document.documentElement.clientWidth;$("fab").style.transform=`translateX(${Math.min(W-dr.w-8,Math.max(8,dr.l+d))-dr.l}px)`};
+$("fab").onpointerdown=e=>{if(e.button)return;dragged=false;const r=$("fab").getBoundingClientRect();dr={x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,on:false};try{$("fab").setPointerCapture(e.pointerId)}catch(x){}};
+$("fab").onpointermove=e=>{if(!dr)return;const d=e.clientX-dr.x,v=e.clientY-dr.y;if(!dr.on){if(Math.hypot(d,v)<10)return;dr.on=true;openNav(false);$("fab").classList.add("drag")}
+ const in8=(x,m)=>Math.min(m-dr.w-8,Math.max(8,x));$("fab").style.transform=`translate(${in8(dr.l+d,document.documentElement.clientWidth)-dr.l}px,${in8(dr.t+v,innerHeight)-dr.t}px)`};
 const dropFab=()=>{if(!dr)return;const on=dr.on;dr=null;if(!on)return;dragged=true;setTimeout(()=>{dragged=false},60);const f=$("fab"),a=f.getBoundingClientRect(),W=document.documentElement.clientWidth;f.classList.remove("drag");f.style.transform="";
- side=a.left+a.width/2<W/2?"l":"r";$("nav").dataset.side=side;try{localStorage.setItem("wolf-side",side)}catch(e){}
- if(f.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)f.animate([{transform:`translateX(${a.left-f.getBoundingClientRect().left}px)`},{transform:"none"}],{duration:220,easing:"cubic-bezier(.2,.8,.3,1)"})};
+ side=a.left+a.width/2<W/2?"l":"r";vert=a.top+a.height/2<innerHeight/2?"t":"b";try{localStorage.setItem("wolf-side",side);localStorage.setItem("wolf-v",vert)}catch(e){}
+ /* further down the page the text stays where it is when the space for the wolf comes or goes */
+ const u=document.querySelector(".under"),h0=u.offsetHeight;placeNav();if(scrollY>120)scrollBy(0,u.offsetHeight-h0);const b=f.getBoundingClientRect();
+ if(f.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)f.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.3,1)"})};
 $("fab").onpointerup=$("fab").onpointercancel=dropFab;
 $("menu").onclick=e=>{const b=e.target.closest("button");if(!b)return;openNav(false);if(b.dataset.c!=curCat())location.hash=b.dataset.c};
 /* closes on a tap elsewhere (that tap doesn't open what lies behind it), on scrolling and with Escape */
