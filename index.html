@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built 2026-12-31 12:36 UTC, v a730cacbe2 -->
+<!-- built 2026-12-31 12:36 UTC, v 8ae0847ff2 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1563 wOLf homepage</title>
@@ -141,11 +141,8 @@ body:not([data-c]) .top::after{content:"";position:absolute;z-index:0;inset:200p
 /* players: THP leads, the rest is quieter */
 #v-players td{color:var(--mu);font-size:16px;padding-block:8px}#v-players td:first-child{color:var(--tx);font-weight:600}
 #v-players td:not(:first-child):not(.on){font:600 16px/1.3 var(--dsp)}#v-players td .tg{font-family:system-ui,sans-serif;font-weight:400}#v-transfer .tb th,#v-transfer .tb td{padding-inline:4px}
-/* sort row: swipe through it, the one in the middle grows and sorts the list */
-#sorts{gap:8px;margin:8px 0 0}
-@media (max-width:699px){#sorts{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding:8px 50vw;gap:16px;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}#sorts::-webkit-scrollbar{display:none}
-#sorts .chip{flex:none;scroll-snap-align:center;font-size:16px;min-height:44px;padding:4px 16px;color:var(--mu);transform:scale(.82);transition:transform .18s ease-out}#sorts .chip.on{transform:scale(1.12);color:var(--ac)}}
-@media (prefers-reduced-motion:reduce){#sorts .chip{transition:none}}
+/* sort row stands still: same weight on and off, so nothing shifts */
+#sorts .chip{font-weight:500}
 /* the column you sort by is the big one */
 #v-players td.on{color:var(--tx);font:600 22px/1.15 var(--dsp);background:var(--acb)}#v-players td.on .tg{font:400 13px/1.4 system-ui,sans-serif}#v-players th.on{background:var(--acb);color:var(--ac)}
 @media (prefers-reduced-motion:no-preference){#v-players .sw td.on>span{display:block;transform-origin:100% 50%;animation:mag .22s ease-out}[dir=rtl] #v-players .sw td.on>span{transform-origin:0 50%}@keyframes mag{from{transform:scale(.72);opacity:.5}}}
@@ -298,7 +295,7 @@ const COLS=[
 const RKC=RKS.filter(k=>k!="squad"||Object.keys(D.rank.squad.v).length*2>=P.length);
 const RC=RKC.map(k=>({k,l:()=>t("rk"+k),v:p=>(rkv(k,p)||[null])[0],r:p=>{const x=rkv(k,p);return x?sh(x[0])+(x[1]?`<span class="tg u">${rk(x[1])}</span>`:""):DASH}}));
 const CI=Object.fromEntries([...COLS,...RC].map(c=>[c.k,c]));
-const SORTS=[["name",null],["thp","highestThp"],...RKC.map(k=>[k,"rk"+k]),["vs","topVs"],["d0","freezeChange"]];
+const SORTS=[["thp","highestThp"],...RKC.map(k=>[k,"rk"+k]),["vs","topVs"],["d0","freezeChange"],["name",null]];
 let S={s:"thp",d:1};
 function draw(){const q=nz($("q").value),CO=(()=>{let k=["thp",...RKC,"vs","d0"].slice(0,3);if(CI[S.s]&&!k.includes(S.s))k[2]=S.s;return k.map(x=>CI[x])})();
  const rs=P.filter(p=>!q||[p.name,...p.aliases,...(p.nick?[p.nick]:[])].some(n=>nz(n).includes(q)));
@@ -308,25 +305,14 @@ function draw(){const q=nz($("q").value),CO=(()=>{let k=["thp",...RKC,"vs","d0"]
   const c=S.s=="name"?(x<y?-1:x>y?1:0):(x<y?1:x>y?-1:0);return c*S.d||a.name.localeCompare(b.name)});
  const asc=k=>k=="name"?S.d==1:S.d==-1,ars=k=>S.s==k?` aria-sort="${asc(k)?"ascending":"descending"}"`:"";
  const SB=$("sorts");if(SB.dataset.l!=L){SB.dataset.l=L;SB.setAttribute("role","group");SB.setAttribute("aria-label",t("sort"));SB.innerHTML=SORTS.map(([k,l])=>`<button class="chip" data-s="${k}">${l?t(l):"A–Z"}</button>`).join("")}
- markSort(S.s);centerSort(true);
+ markSort(S.s);
  $("hd").innerHTML=`<th data-s="name" class="${S.s=="name"?"so"+(asc("name")?" asc":""):""}"${ars("name")}><button class="hb">${t("player")}</button></th>`+CO.map(c=>`<th data-s="${c.k}" class="${c.k==lead?"on ":""}${S.s==c.k?"so"+(asc(c.k)?" asc":""):""}"${ars(c.k)}><button class="hb">${c.l()}</button></th>`).join("");
  $("tb").innerHTML=rs.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><button class="nm" aria-haspopup="dialog"><bdi>${esc(p.name).replace(/([a-z])(?=[A-Z][a-z])/g,"$1<wbr>")}</bdi></button>${p.nick?`<span class="al"><bdi>${esc(p.nick)}</bdi></span>`:""}</td>${CO.map(c=>`<td class="${c.k}${c.k==lead?" on":""}"><span>${c.r(p)}</span></td>`).join("")}</tr>`).join("")||`<tr><td colspan="4" style="white-space:normal;max-width:none">${t("noPlayer")}</td></tr>`;
  $("cnt").textContent=!rs.length?"":(rs.length==1?t("count1"):t("count",{n:rs.length})).replace(/ · (.)/,(m,c)=>"\n"+c.toLocaleUpperCase(LOC[L]))}
 const sortBy=k=>{S.d=S.s==k?-S.d:1;S.s=k;draw()};
 $("hd").onclick=e=>{const th=e.target.closest("th[data-s]");if(th){const k=th.dataset.s;sortBy(k);if(!e.detail)$("hd").querySelector(`[data-s="${k}"] .hb`).focus()}};
 const markSort=k=>{for(const b of $("sorts").children){b.classList.toggle("on",b.dataset.s==k);b.setAttribute("aria-pressed",b.dataset.s==k)}};
-/* distance of a chip from the middle of the row */
-const offMid=b=>{const a=$("sorts").getBoundingClientRect(),c=b.getBoundingClientRect();return c.left+c.width/2-a.left-a.width/2};
-function centerSort(smooth){const x=$("sorts"),b=x.querySelector(`[data-s="${S.s}"]`);if(!b||x.scrollWidth<=x.clientWidth+1)return;const d=offMid(b);if(Math.abs(d)>1)x.scrollBy({left:d,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"instant"})}
 $("sorts").onclick=e=>{const b=e.target.closest("[data-s]");if(b){S.s=b.dataset.s;S.d=1;draw()}};
-/* swiping: the chip in the middle lights up at once, the list is sorted when the row stands still */
-let sortT=0,touchS=false,swiped=false;
-const settle=()=>{if(touchS||!swiped)return;swiped=false;const k=$("sorts").querySelector(".on").dataset.s;if(k!=S.s){S.s=k;S.d=1;draw()}else centerSort(true)};
-$("sorts").addEventListener("touchstart",()=>{touchS=swiped=true},{passive:true});
-for(const v of["touchend","touchcancel"])$("sorts").addEventListener(v,()=>{touchS=false;clearTimeout(sortT);sortT=setTimeout(settle,140)},{passive:true});
-$("sorts").addEventListener("wheel",()=>{swiped=true},{passive:true});
-$("sorts").addEventListener("scroll",()=>{if(!swiped)return;markSort([...$("sorts").children].reduce((a,b)=>Math.abs(offMid(b))<Math.abs(offMid(a))?b:a).dataset.s);clearTimeout(sortT);sortT=setTimeout(settle,140)},{passive:true});
-new ResizeObserver(()=>centerSort()).observe($("sorts"));
 $("q").oninput=draw;
 
 /* transfer ranking: data in <script id="transfer">, rows = warzone:points as shown in game:status (L limited, S semi, F fully open) */
